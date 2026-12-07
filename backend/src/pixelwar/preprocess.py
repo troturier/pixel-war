@@ -14,6 +14,7 @@ import numpy as np
 from .canvas import apply_events
 from .config import (
     DB_PATH,
+    DUCKDB_MEMORY_LIMIT,
     EVENTS_P_PATH,
     EVENTS_T_PATH,
     HEATMAP_PATH,
@@ -41,6 +42,7 @@ def build_db(start: float) -> None:
     con = duckdb.connect(str(DB_PATH))
     con.execute(f"SET temp_directory = '{OUT_DIR / 'tmp'}'")
     con.execute("SET preserve_insertion_order = false")
+    con.execute(f"SET memory_limit = '{DUCKDB_MEMORY_LIMIT}'")
 
     con.execute("CREATE TABLE palette (color UTINYINT, hex VARCHAR)")
     con.executemany("INSERT INTO palette VALUES (?, ?)", list(enumerate(PALETTE)))

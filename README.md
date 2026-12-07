@@ -17,7 +17,8 @@ The interface is in French.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs Python 3.13 if needed)
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+, with `npm`
 - About **20 GB of free disk space**: 12 GB for the compressed dataset, 5 GB for the preprocessed files
-- **16 GB of RAM** or more for the preprocessing step (it loads the whole dataset into DuckDB)
+- **12 GB of RAM** for the preprocessing step (measured peak: 8.5 GB). DuckDB is capped at 8 GB
+  and spills to disk beyond that; lower `PIXELWAR_MEMORY_LIMIT` on a smaller machine (slower)
 
 ## Quick start
 
@@ -35,7 +36,7 @@ Then open <http://localhost:8765>.
 1. downloads the 79 dataset files into `data/raw/` and checks each archive (resumable: run it
    again after an interruption, complete files are skipped);
 2. installs the Python dependencies with `uv sync`;
-3. preprocesses the dataset into `data/processed/` (a few minutes);
+3. preprocesses the dataset into `data/processed/` (about 2 minutes on 16 cores);
 4. installs and builds the frontend.
 
 It can be run again safely. `./scripts/setup.sh --force` redoes the preprocessing.
@@ -45,6 +46,7 @@ Options, as environment variables:
 | Variable | Default | Effect |
 |---|---|---|
 | `PIXELWAR_DATA_DIR` | `data/` | Where the raw and processed data live (e.g. on another disk) |
+| `PIXELWAR_MEMORY_LIMIT` | `8GB` | Memory cap for DuckDB during preprocessing |
 | `PORT` | `8765` | Port used by `start.sh` |
 
 ## Manual setup

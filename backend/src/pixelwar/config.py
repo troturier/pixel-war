@@ -16,6 +16,9 @@ HEATMAP_PATH = OUT_DIR / "heatmap.u32"  # changes per pixel, SIZE * SIZE
 META_PATH = OUT_DIR / "meta.json"
 STATS_PATH = OUT_DIR / "stats.json"
 
+# DuckDB takes 80 % of the RAM by default; above this limit it spills to disk instead.
+DUCKDB_MEMORY_LIMIT = os.environ.get("PIXELWAR_MEMORY_LIMIT", "8GB")
+
 SIZE = 2000
 KEYFRAME_INTERVAL_MS = 10 * 60 * 1000
 

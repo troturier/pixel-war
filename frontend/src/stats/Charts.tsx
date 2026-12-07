@@ -14,6 +14,7 @@ import {
 } from 'recharts'
 import type { Meta, Stats } from '../api'
 import { fmt, formatDate, type TimeZoneMode } from '../format'
+import { useI18n } from '../i18n'
 
 // Charts follow the theme tokens defined in index.css.
 const SERIES = 'var(--series-1)'
@@ -38,18 +39,18 @@ function useTimeAxis(meta: Meta, tz: TimeZoneMode) {
   }
 }
 
-const ACTIVITY_SERIES = [
-  { key: 'placements', title: 'Placements par tranche de 5 min', name: 'Placements' },
-  { key: 'users', title: 'Utilisateurs actifs par tranche de 5 min', name: 'Utilisateurs actifs' },
-  { key: 'newUsers', title: 'Nouveaux utilisateurs par tranche de 5 min', name: 'Nouveaux utilisateurs' },
-] as const
-
 /** Three small multiples on a shared time axis rather than one chart with several scales. */
 export function ActivityCharts({ meta, stats, tz }: ChartProps) {
+  const { t } = useI18n()
   const axis = useTimeAxis(meta, tz)
+  const series = [
+    { key: 'placements', title: t.charts.placements, name: t.common.placements },
+    { key: 'users', title: t.charts.activeUsers, name: t.charts.activeUsersName },
+    { key: 'newUsers', title: t.charts.newUsers, name: t.charts.newUsersName },
+  ] as const
   return (
     <div className="multiples">
-      {ACTIVITY_SERIES.map((s) => (
+      {series.map((s) => (
         <figure key={s.key}>
           <figcaption>{s.title}</figcaption>
           <ResponsiveContainer width="100%" height={170}>
@@ -66,20 +67,21 @@ export function ActivityCharts({ meta, stats, tz }: ChartProps) {
           </ResponsiveContainer>
         </figure>
       ))}
-      <p className="muted small">Les pointillés marquent les deux agrandissements du canvas.</p>
+      <p className="muted small">{t.charts.expansionsNote}</p>
     </div>
   )
 }
 
 /** Total placements per color: each bar wears the palette color it measures. */
 export function ColorTotals({ meta, stats }: ChartProps) {
+  const { t } = useI18n()
   const data = useMemo(
     () => [...stats.colors].sort((a, b) => b.placements - a.placements).map((c) => ({ ...c, hex: meta.palette[c.color] })),
     [meta, stats],
   )
   return (
     <figure>
-      <figcaption>Placements par couleur</figcaption>
+      <figcaption>{t.charts.colorTotals}</figcaption>
       <ResponsiveContainer width="100%" height={data.length * 18 + 40}>
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 24, bottom: 0, left: 8 }} barCategoryGap={2}>
           <CartesianGrid stroke={GRID} horizontal={false} />
@@ -89,7 +91,7 @@ export function ColorTotals({ meta, stats }: ChartProps) {
             {...TOOLTIP}
             cursor={{ fill: 'var(--hover)' }}
             formatter={(v, _n, item) => [
-              `${fmt.int(Number(v))} placements · ${fmt.int(item.payload.users)} utilisateurs`,
+              t.charts.colorTooltip(fmt.int(Number(v)), fmt.int(item.payload.users)),
               item.payload.hex,
             ]}
           />
@@ -106,6 +108,7 @@ export function ColorTotals({ meta, stats }: ChartProps) {
 
 /** Share of each color per hour (100 % stacked). */
 export function ColorShare({ meta, stats, tz }: ChartProps) {
+  const { t } = useI18n()
   const axis = useTimeAxis(meta, tz)
   const data = useMemo(() => {
     const rows = new Map<number, Record<string, number>>()
@@ -124,7 +127,7 @@ export function ColorShare({ meta, stats, tz }: ChartProps) {
 
   return (
     <figure>
-      <figcaption>Part de chaque couleur, heure par heure</figcaption>
+      <figcaption>{t.charts.colorShare}</figcaption>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
           <XAxis dataKey="t" type="number" domain={[0, meta.endT]} tickFormatter={axis.tick} {...AXIS} minTickGap={40} />
@@ -169,9 +172,10 @@ export function ColorShare({ meta, stats, tz }: ChartProps) {
 }
 
 export function UserHistogram({ stats }: Pick<ChartProps, 'stats'>) {
+  const { t } = useI18n()
   return (
     <figure>
-      <figcaption>Utilisateurs selon leur nombre de placements</figcaption>
+      <figcaption>{t.charts.userHistogram}</figcaption>
       <ResponsiveContainer width="100%" height={240}>
         <BarChart data={stats.userHistogram} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
@@ -180,8 +184,8 @@ export function UserHistogram({ stats }: Pick<ChartProps, 'stats'>) {
           <Tooltip
             {...TOOLTIP}
             cursor={{ fill: 'var(--hover)' }}
-            labelFormatter={(b) => `${b} placement(s)`}
-            formatter={(v) => [fmt.int(Number(v)), 'Utilisateurs']}
+            labelFormatter={(b) => t.charts.bucket(String(b))}
+            formatter={(v) => [fmt.int(Number(v)), t.common.users]}
           />
           <Bar dataKey="users" fill={SERIES} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
@@ -191,9 +195,10 @@ export function UserHistogram({ stats }: Pick<ChartProps, 'stats'>) {
 }
 
 export function ActiveSpan({ stats }: Pick<ChartProps, 'stats'>) {
+  const { t } = useI18n()
   return (
     <figure>
-      <figcaption>Durée entre le premier et le dernier pixel d'un utilisateur</figcaption>
+      <figcaption>{t.charts.activeSpan}</figcaption>
       <ResponsiveContainer width="100%" height={240}>
         <BarChart data={stats.activeSpanHours} margin={{ top: 8, right: 16, bottom: 0, left: 8 }} barCategoryGap={1}>
           <CartesianGrid stroke={GRID} vertical={false} />
@@ -202,8 +207,8 @@ export function ActiveSpan({ stats }: Pick<ChartProps, 'stats'>) {
           <Tooltip
             {...TOOLTIP}
             cursor={{ fill: 'var(--hover)' }}
-            labelFormatter={(h) => `Entre ${h} h et ${Number(h) + 1} h`}
-            formatter={(v) => [fmt.int(Number(v)), 'Utilisateurs']}
+            labelFormatter={(h) => t.charts.spanBucket(Number(h))}
+            formatter={(v) => [fmt.int(Number(v)), t.common.users]}
           />
           <Bar dataKey="users" fill={SERIES} radius={[2, 2, 0, 0]} isAnimationActive={false} />
         </BarChart>

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { Meta, Stats } from '../api'
 import { formatDate, type TimeZoneMode } from '../format'
+import { useI18n } from '../i18n'
 
 interface Props {
   meta: Meta
@@ -14,6 +15,7 @@ const STEP_MS = 1000
 
 /** Native range slider over the event, drawn on top of an activity sparkline. */
 export function Timeline({ meta, stats, tz, t, onScrub }: Props) {
+  const { t: m, lang } = useI18n()
   const end = meta.endT + 1
 
   const area = useMemo(() => {
@@ -34,7 +36,8 @@ export function Timeline({ meta, stats, tz, t, onScrub }: Props) {
       }
     }
     return ticks
-  }, [meta, tz, end])
+    // lang: the labels are formatted in the active locale.
+  }, [meta, tz, end, lang])
 
   return (
     <div className="timeline">
@@ -51,7 +54,7 @@ export function Timeline({ meta, stats, tz, t, onScrub }: Props) {
         step={STEP_MS}
         value={t}
         onChange={(e) => onScrub(Number(e.target.value))}
-        aria-label="Position dans le temps"
+        aria-label={m.timelapse.position}
         aria-valuetext={formatDate(meta.t0EpochMs + t, tz, 'full')}
         style={{ '--progress': `${(t / end) * 100}%` } as React.CSSProperties}
       />

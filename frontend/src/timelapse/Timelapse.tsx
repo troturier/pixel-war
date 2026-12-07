@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Meta, Stats } from '../api'
 import { formatDate, formatDuration, fromInputValue, timeZoneLabel, toInputValue, type TimeZoneMode } from '../format'
+import { useI18n } from '../i18n'
 import { PixelPanel } from './PixelPanel'
 import { Player } from './player'
 import { Timeline } from './Timeline'
@@ -49,6 +50,7 @@ interface Ui {
 }
 
 export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
+  const { t: m } = useI18n()
   const player = useMemo(() => new Player(meta), [meta])
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -252,11 +254,11 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
   const now = meta.t0EpochMs + ui.t
   const hoverColor = hover ? player.colors[hover.x + hover.y * meta.size] : null
   const status = ui.error
-    ? `Erreur : ${ui.error}`
+    ? m.timelapse.error(ui.error)
     : ui.loading
-      ? 'Chargement du canvas…'
+      ? m.timelapse.loadingCanvas
       : ui.buffering
-        ? 'Mise en mémoire tampon…'
+        ? m.timelapse.buffering
         : ''
 
   return (
@@ -271,7 +273,7 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
           onPointerLeave={() => setHover(null)}
         >
           <div ref={stageRef} className="stage" style={{ width: area.width, height: area.height }}>
-            <canvas ref={canvasRef} width={meta.size} height={meta.size} aria-label="Canvas r/place" role="img" />
+            <canvas ref={canvasRef} width={meta.size} height={meta.size} aria-label={m.timelapse.canvas} role="img" />
             {selected && <div className="marker" style={{ left: selected.x, top: selected.y }} />}
           </div>
           <div className="overlay top-left">
@@ -296,11 +298,11 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
                 )}
               </>
             ) : (
-              'Molette : zoom · glisser : déplacer · clic : historique du pixel'
+              m.timelapse.hint
             )}
           </div>
           <button type="button" className="overlay top-right" onClick={fit}>
-            Ajuster
+            {m.timelapse.fit}
           </button>
         </div>
         {selected && (
@@ -323,19 +325,19 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
       <div className="controls">
         <Timeline meta={meta} stats={stats} tz={tz} t={ui.t} onScrub={scrub} />
         <div className="buttons">
-          <div className="group" role="group" aria-label="Lecture">
-            <button type="button" onClick={() => seek(0)} title="Début">⏮</button>
-            <button type="button" onClick={() => step(-600_000)} title="−10 min (Maj+←)">−10 min</button>
-            <button type="button" onClick={() => step(-60_000)} title="−1 min (←)">−1 min</button>
-            <button type="button" className="primary play" onClick={togglePlay} title="Lecture / pause (Espace)">
-              {ui.playing ? '⏸ Pause' : '▶ Lecture'}
+          <div className="group" role="group" aria-label={m.timelapse.playback}>
+            <button type="button" onClick={() => seek(0)} title={m.timelapse.start}>⏮</button>
+            <button type="button" onClick={() => step(-600_000)} title={m.timelapse.back10}>−10 min</button>
+            <button type="button" onClick={() => step(-60_000)} title={m.timelapse.back1}>−1 min</button>
+            <button type="button" className="primary play" onClick={togglePlay} title={m.timelapse.playPause}>
+              {ui.playing ? m.timelapse.pause : m.timelapse.play}
             </button>
-            <button type="button" onClick={() => step(60_000)} title="+1 min (→)">+1 min</button>
-            <button type="button" onClick={() => step(600_000)} title="+10 min (Maj+→)">+10 min</button>
-            <button type="button" onClick={() => seek(meta.endT + 1)} title="Fin">⏭</button>
+            <button type="button" onClick={() => step(60_000)} title={m.timelapse.forward1}>+1 min</button>
+            <button type="button" onClick={() => step(600_000)} title={m.timelapse.forward10}>+10 min</button>
+            <button type="button" onClick={() => seek(meta.endT + 1)} title={m.timelapse.end}>⏭</button>
           </div>
           <label>
-            Vitesse
+            {m.timelapse.speed}
             <select
               value={speed}
               onChange={(e) => {
@@ -353,7 +355,7 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
           </label>
           <form className="jump" onSubmit={onJump}>
             <label>
-              Aller au
+              {m.timelapse.jumpTo}
               <input
                 type="datetime-local"
                 step={1}
@@ -363,7 +365,7 @@ export function Timelapse({ meta, stats, tz, params, onUser }: Props) {
                 onChange={(e) => setJump(e.target.value)}
               />
             </label>
-            <button type="submit">Aller</button>
+            <button type="submit">{m.timelapse.go}</button>
           </form>
         </div>
       </div>

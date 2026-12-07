@@ -96,7 +96,7 @@ export interface EventChunk {
 
 async function get(path: string, signal?: AbortSignal): Promise<Response> {
   const res = await fetch(`/api/${path}`, { signal })
-  if (!res.ok) throw new Error(`Erreur ${res.status} sur /api/${path}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status} /api/${path}`)
   return res
 }
 

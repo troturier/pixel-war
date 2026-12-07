@@ -258,6 +258,11 @@ label {
     margin-inline-start: auto;
     color: var(--text-muted);
   }
+
+  .lang button {
+    padding-inline: 0.5rem;
+    font-size: 0.85rem;
+  }
 }
 
 .logo {

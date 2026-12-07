@@ -11,7 +11,8 @@ A local explorer for the [r/place 2022 dataset](https://www.reddit.com/r/place/c
 - **About**: the rules of the event (checked against the data), how communities coordinated
   to draw complex shapes, and a translated summary of Reddit's dataset announcement.
 
-The interface is in French.
+The interface is available in French and English (toggle in the header; the browser language is
+used by default).
 
 ## Requirements
 

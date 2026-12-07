@@ -3,6 +3,7 @@ import { About } from './about/About'
 import { api, type Meta, type Stats } from './api'
 import { UserDialog } from './components/UserDialog'
 import { timeZoneLabel, type TimeZoneMode } from './format'
+import { useI18n } from './i18n'
 import { href, useRoute } from './route'
 import { StatsView } from './stats/StatsView'
 import { Timelapse } from './timelapse/Timelapse'
@@ -17,6 +18,7 @@ function readTimeZone(): TimeZoneMode {
 
 export default function App() {
   const route = useRoute()
+  const { lang, t, setLang } = useI18n()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [stats, setStats] = useState<Stats | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +39,7 @@ export default function App() {
     try {
       localStorage.setItem('tz', value)
     } catch {
-      // Préférence non persistée : sans conséquence.
+      // Preference not persisted: harmless.
     }
   }
 
@@ -48,28 +50,35 @@ export default function App() {
           <span className="logo" aria-hidden="true" />
           Pixel War <span className="muted">r/place 2022</span>
         </h1>
-        <nav aria-label="Vues">
+        <nav aria-label={t.nav.label}>
           <a href={href('timelapse')} aria-current={route.view === 'timelapse' ? 'page' : undefined}>
-            Timelapse
+            {t.nav.timelapse}
           </a>
           <a href={href('stats')} aria-current={route.view === 'stats' ? 'page' : undefined}>
-            Statistiques
+            {t.nav.stats}
           </a>
           <a href={href('about')} aria-current={route.view === 'about' ? 'page' : undefined}>
-            À propos
+            {t.nav.about}
           </a>
         </nav>
         <label className="tz">
-          Fuseau
+          {t.header.timeZone}
           <select value={tz} onChange={(e) => changeTz(e.target.value as TimeZoneMode)}>
             <option value="utc">UTC</option>
-            <option value="local">Local ({timeZoneLabel('local')})</option>
+            <option value="local">{t.header.local(timeZoneLabel('local'))}</option>
           </select>
         </label>
+        <div className="group lang" role="group" aria-label={t.header.language}>
+          {(['fr', 'en'] as const).map((value) => (
+            <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => setLang(value)}>
+              {value.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </header>
 
-      {error && <p className="error">Impossible de joindre l'API : {error}</p>}
-      {!error && (!meta || !stats) && <p className="loading">Chargement des données…</p>}
+      {error && <p className="error">{t.app.apiError(error)}</p>}
+      {!error && (!meta || !stats) && <p className="loading">{t.app.loading}</p>}
       {meta && stats && (
         <main>
           {route.view === 'timelapse' && (

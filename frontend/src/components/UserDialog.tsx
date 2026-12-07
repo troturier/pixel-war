@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Meta, type UserDetail } from '../api'
 import { fmt, formatDate, formatDuration, type TimeZoneMode } from '../format'
+import { useI18n } from '../i18n'
 import { href } from '../route'
 import { Swatch } from './Swatch'
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function UserDialog({ meta, user, tz, onClose }: Props) {
+  const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const [detail, setDetail] = useState<UserDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -39,41 +41,41 @@ export function UserDialog({ meta, user, tz, onClose }: Props) {
       className="user-dialog"
       aria-labelledby="user-dialog-title"
       onClose={onClose}
-      // Fermeture au clic sur le fond (le clic sur le contenu a pour cible un descendant).
+      // Close on a backdrop click (a click on the content targets a descendant).
       onClick={(e) => e.target === ref.current && ref.current.close()}
     >
       <header>
-        <h2 id="user-dialog-title">Utilisateur #{user}</h2>
-        <button type="button" className="icon" onClick={() => ref.current?.close()} aria-label="Fermer">
+        <h2 id="user-dialog-title">{t.user.title(user)}</h2>
+        <button type="button" className="icon" onClick={() => ref.current?.close()} aria-label={t.common.close}>
           ✕
         </button>
       </header>
       {error && <p className="error">{error}</p>}
-      {!detail && !error && <p className="loading">Chargement…</p>}
+      {!detail && !error && <p className="loading">{t.common.loading}</p>}
       {detail && (
         <>
           <p className="mono muted hash">{detail.hash}</p>
           <dl className="facts">
             <div>
-              <dt>Placements</dt>
+              <dt>{t.common.placements}</dt>
               <dd>{fmt.int(detail.n)}</dd>
             </div>
             <div>
-              <dt>Premier pixel</dt>
+              <dt>{t.user.firstPixel}</dt>
               <dd>{at(detail.firstT)}</dd>
             </div>
             <div>
-              <dt>Dernier pixel</dt>
+              <dt>{t.user.lastPixel}</dt>
               <dd>{at(detail.lastT)}</dd>
             </div>
             <div>
-              <dt>Présence</dt>
+              <dt>{t.user.presence}</dt>
               <dd>{formatDuration(detail.lastT - detail.firstT)}</dd>
             </div>
           </dl>
 
-          <h3>Couleurs utilisées</h3>
-          <div className="color-bar" role="img" aria-label="Répartition des couleurs utilisées">
+          <h3>{t.user.colorsUsed}</h3>
+          <div className="color-bar" role="img" aria-label={t.user.colorsAria}>
             {detail.colors.map((c) => (
               <span
                 key={c.color}
@@ -83,16 +85,16 @@ export function UserDialog({ meta, user, tz, onClose }: Props) {
             ))}
           </div>
 
-          <h3>Derniers placements</h3>
-          <div className="table-wrapper" tabIndex={0} role="region" aria-label="Derniers placements de l'utilisateur">
+          <h3>{t.user.recent}</h3>
+          <div className="table-wrapper" tabIndex={0} role="region" aria-label={t.user.recentAria}>
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Pixel</th>
-                  <th scope="col">Couleur</th>
+                  <th scope="col">{t.common.date}</th>
+                  <th scope="col">{t.common.pixel}</th>
+                  <th scope="col">{t.common.color}</th>
                   <th scope="col">
-                    <span className="sr-only">Lien</span>
+                    <span className="sr-only">{t.common.link}</span>
                   </th>
                 </tr>
               </thead>
@@ -108,7 +110,7 @@ export function UserDialog({ meta, user, tz, onClose }: Props) {
                     </td>
                     <td>
                       <a href={href('timelapse', { t: p.t + 1, x: p.x, y: p.y })} onClick={() => ref.current?.close()}>
-                        Voir
+                        {t.common.see}
                       </a>
                     </td>
                   </tr>
@@ -118,7 +120,7 @@ export function UserDialog({ meta, user, tz, onClose }: Props) {
           </div>
           {detail.n > detail.placements.length && (
             <p className="muted small">
-              {fmt.int(detail.placements.length)} plus récents sur {fmt.int(detail.n)}.
+              {t.user.truncated(detail.placements.length, detail.n)}
             </p>
           )}
         </>

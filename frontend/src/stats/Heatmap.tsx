@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Meta } from '../api'
-import { fmt } from '../format'
+import { useI18n } from '../i18n'
 
 // Sequential ramp in a single hue (orange), from near-black to bright, over percentile ranks.
 const RAMP_FROM = [24, 12, 4]
@@ -14,6 +14,7 @@ function ramp(v: number): [number, number, number] {
 }
 
 export function Heatmap({ meta }: { meta: Meta }) {
+  const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [quantiles, setQuantiles] = useState<number[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -42,20 +43,16 @@ export function Heatmap({ meta }: { meta: Meta }) {
 
   return (
     <figure className="heatmap">
-      <figcaption>Nombre de modifications par pixel (teintes réparties par centiles)</figcaption>
+      <figcaption>{t.heatmap.caption}</figcaption>
       {error && <p className="error">{error}</p>}
-      <canvas ref={canvasRef} width={meta.size} height={meta.size} role="img" aria-label="Carte de chaleur des modifications par pixel" />
+      <canvas ref={canvasRef} width={meta.size} height={meta.size} role="img" aria-label={t.heatmap.aria} />
       <div className="legend">
-        <span>Moins disputé</span>
+        <span>{t.heatmap.less}</span>
         <span className="ramp" style={{ background: legend }} aria-hidden="true" />
-        <span>Plus disputé</span>
+        <span>{t.heatmap.more}</span>
       </div>
       {quantiles && (
-        <p className="muted small">
-          Médiane : {fmt.int(quantiles[2])} modifications par pixel. Un quart des pixels en compte moins de{' '}
-          {fmt.int(quantiles[1])}, 10 % plus de {fmt.int(quantiles[4])}, 1 % plus de {fmt.int(quantiles[5])} (maximum{' '}
-          {fmt.int(quantiles[6])}).
-        </p>
+        <p className="muted small">{t.heatmap.quantiles(quantiles)}</p>
       )}
     </figure>
   )

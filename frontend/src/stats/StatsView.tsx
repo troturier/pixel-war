@@ -1,5 +1,6 @@
 import type { Meta, Stats } from '../api'
 import { fmt, formatDate, formatDuration, type TimeZoneMode } from '../format'
+import { useI18n } from '../i18n'
 import { href } from '../route'
 import { ActiveSpan, ActivityCharts, ColorShare, ColorTotals, UserHistogram } from './Charts'
 import { Heatmap } from './Heatmap'
@@ -25,55 +26,57 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail?: 
 }
 
 export function StatsView({ meta, stats, tz, onUser }: Props) {
+  const { t } = useI18n()
   const s = stats.summary
   const topColor = [...stats.colors].sort((a, b) => b.placements - a.placements)[0]
-  const at = (t: number) => formatDate(meta.t0EpochMs + t, tz, 'short')
+  const at = (time: number) => formatDate(meta.t0EpochMs + time, tz, 'short')
   const hot = stats.hotPixels[0]
 
   return (
     <div className="stats">
       <section className="card" aria-labelledby="kpi-title">
-        <h2 id="kpi-title">L'événement en chiffres</h2>
+        <h2 id="kpi-title">{t.stats.figuresTitle}</h2>
         <dl className="kpis">
-          <Kpi label="Placements" value={fmt.int(s.placements)} detail={`dont ${s.modRectangles} rectangles de modération`} />
-          <Kpi label="Utilisateurs" value={fmt.int(s.users)} />
-          <Kpi label="Durée" value={formatDuration(s.durationMs)} detail={`${at(0)} → ${at(s.durationMs)}`} />
+          <Kpi label={t.common.placements} value={fmt.int(s.placements)} detail={t.stats.placementsDetail(s.modRectangles)} />
+          <Kpi label={t.common.users} value={fmt.int(s.users)} />
+          <Kpi label={t.stats.duration} value={formatDuration(s.durationMs)} detail={`${at(0)} → ${at(s.durationMs)}`} />
           <Kpi
-            label="Placements par utilisateur"
-            value={`${fmt.dec(s.meanPerUser)} en moyenne`}
-            detail={`médiane ${fmt.int(s.medianPerUser)} · maximum ${fmt.int(s.maxPerUser)}`}
+            label={t.stats.perUser}
+            value={t.stats.perUserValue(fmt.dec(s.meanPerUser))}
+            detail={t.stats.perUserDetail(fmt.int(s.medianPerUser), fmt.int(s.maxPerUser))}
           />
           <Kpi
-            label="Un seul pixel posé"
+            label={t.stats.singlePixel}
             value={fmt.pct(s.singlePixelUsers / s.users)}
-            detail={`${fmt.int(s.singlePixelUsers)} utilisateurs`}
+            detail={t.stats.singlePixelDetail(fmt.int(s.singlePixelUsers))}
           />
           <Kpi
-            label="Pic d'activité (1 min)"
-            value={`${fmt.int(s.peakMinute.placements)} placements`}
-            detail={`${at(s.peakMinute.t)}, ${fmt.int(s.peakMinute.users)} utilisateurs`}
+            label={t.stats.peak}
+            value={t.stats.peakValue(fmt.int(s.peakMinute.placements))}
+            detail={t.stats.peakDetail(at(s.peakMinute.t), fmt.int(s.peakMinute.users))}
           />
           <Kpi
-            label="Pixels jamais modifiés"
+            label={t.stats.untouched}
             value={fmt.int(s.canvasPixels - s.pixelsTouched)}
-            detail={`sur ${fmt.int(s.canvasPixels)} (${fmt.pct(1 - s.pixelsTouched / s.canvasPixels)})`}
+            detail={t.stats.untouchedDetail(fmt.int(s.canvasPixels), fmt.pct(1 - s.pixelsTouched / s.canvasPixels))}
           />
           <Kpi
-            label="Pixel le plus disputé"
+            label={t.stats.hottest}
             value={`${hot.x}, ${hot.y}`}
             detail={
               <>
-                {fmt.int(hot.changes)} modifications · <a href={href('timelapse', { x: hot.x, y: hot.y })}>voir</a>
+                {t.stats.hottestDetail(fmt.int(hot.changes))}
+                <a href={href('timelapse', { x: hot.x, y: hot.y })}>{t.stats.see}</a>
               </>
             }
           />
           <Kpi
-            label="Couleur la plus posée"
+            label={t.stats.topColor}
             value={meta.palette[topColor.color]}
             detail={
               <>
                 <span className="swatch" style={{ background: meta.palette[topColor.color] }} aria-hidden="true" />
-                {fmt.pct(topColor.placements / s.placements)} des placements
+                {t.stats.topColorDetail(fmt.pct(topColor.placements / s.placements))}
               </>
             }
           />
@@ -81,12 +84,12 @@ export function StatsView({ meta, stats, tz, onUser }: Props) {
       </section>
 
       <section className="card" aria-labelledby="activity-title">
-        <h2 id="activity-title">Activité dans le temps</h2>
+        <h2 id="activity-title">{t.stats.activityTitle}</h2>
         <ActivityCharts meta={meta} stats={stats} tz={tz} />
       </section>
 
       <section className="card" aria-labelledby="colors-title">
-        <h2 id="colors-title">Couleurs</h2>
+        <h2 id="colors-title">{t.stats.colorsTitle}</h2>
         <div className="two-columns">
           <ColorTotals meta={meta} stats={stats} tz={tz} />
           <ColorShare meta={meta} stats={stats} tz={tz} />
@@ -94,7 +97,7 @@ export function StatsView({ meta, stats, tz, onUser }: Props) {
       </section>
 
       <section className="card" aria-labelledby="users-title">
-        <h2 id="users-title">Utilisateurs</h2>
+        <h2 id="users-title">{t.stats.usersTitle}</h2>
         <div className="two-columns">
           <UserHistogram stats={stats} />
           <ActiveSpan stats={stats} />
@@ -102,7 +105,7 @@ export function StatsView({ meta, stats, tz, onUser }: Props) {
       </section>
 
       <section className="card" aria-labelledby="heatmap-title">
-        <h2 id="heatmap-title">Zones les plus disputées</h2>
+        <h2 id="heatmap-title">{t.stats.heatmapTitle}</h2>
         <Heatmap meta={meta} />
       </section>
 

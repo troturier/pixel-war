@@ -1,15 +1,29 @@
 export type TimeZoneMode = 'utc' | 'local'
 
-const number = new Intl.NumberFormat('fr-FR')
-const compact = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 })
-const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
-const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 })
+// The active locale is set by I18nProvider; formatters are cached per locale.
+let locale = 'fr-FR'
+
+export function setFormatLocale(value: string): void {
+  locale = value
+}
+
+const numberFormats = new Map<string, Intl.NumberFormat>()
+
+function numberFormat(kind: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale}:${kind}`
+  let f = numberFormats.get(key)
+  if (!f) {
+    f = new Intl.NumberFormat(locale, options)
+    numberFormats.set(key, f)
+  }
+  return f
+}
 
 export const fmt = {
-  int: (n: number) => number.format(n),
-  compact: (n: number) => compact.format(n),
-  dec: (n: number) => decimal.format(n),
-  pct: (n: number) => percent.format(n),
+  int: (n: number) => numberFormat('int', {}).format(n),
+  compact: (n: number) => numberFormat('compact', { notation: 'compact', maximumFractionDigits: 1 }).format(n),
+  dec: (n: number) => numberFormat('dec', { maximumFractionDigits: 1 }).format(n),
+  pct: (n: number) => numberFormat('pct', { style: 'percent', maximumFractionDigits: 1 }).format(n),
 }
 
 type DateStyle = 'full' | 'short' | 'day' | 'time'
@@ -17,7 +31,7 @@ type DateStyle = 'full' | 'short' | 'day' | 'time'
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>()
 
 function dateTimeFormat(tz: TimeZoneMode, style: DateStyle): Intl.DateTimeFormat {
-  const key = `${tz}:${style}`
+  const key = `${locale}:${tz}:${style}`
   let f = dateTimeFormats.get(key)
   if (!f) {
     const timeZone = tz === 'utc' ? 'UTC' : undefined
@@ -29,7 +43,7 @@ function dateTimeFormat(tz: TimeZoneMode, style: DateStyle): Intl.DateTimeFormat
           : style === 'day'
             ? { weekday: 'short', day: 'numeric', month: 'short' }
             : { hour: '2-digit', minute: '2-digit' }
-    f = new Intl.DateTimeFormat('fr-FR', { ...options, timeZone })
+    f = new Intl.DateTimeFormat(locale, { ...options, timeZone, hourCycle: 'h23' })
     dateTimeFormats.set(key, f)
   }
   return f

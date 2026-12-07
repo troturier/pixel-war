@@ -23,4 +23,4 @@ export -f fetch
 export dest base_url
 
 seq -f "%012g" 0 78 | xargs -P 4 -I{} bash -c 'fetch {}'
-echo "$(find "$dest" -name '*.csv.gzip' | wc -l) / 79 files downloaded and verified in $dest"
+echo "$(find -L "$dest" -name '*.csv.gzip' | wc -l) / 79 files downloaded and verified in $dest"

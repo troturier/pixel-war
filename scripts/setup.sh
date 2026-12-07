@@ -22,7 +22,7 @@ node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(
 mkdir -p "$data"
 if [[ ! -f "$data/processed/stats.json" || "$force" == true ]]; then
   free_gb=$(df -BG --output=avail "$data" | tail -1 | tr -dc '0-9')
-  needed=$(( $(find "$data/raw" -name '*.csv.gzip' 2>/dev/null | wc -l) == 79 ? 8 : 20 ))
+  needed=$(( $(find -L "$data/raw" -name '*.csv.gzip' 2>/dev/null | wc -l) == 79 ? 8 : 20 ))
   (( free_gb >= needed )) || fail "${needed} GB of free disk space needed in $data, ${free_gb} GB available."
 fi
 echo "OK"

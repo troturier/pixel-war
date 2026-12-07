@@ -1,0 +1,19 @@
+# Dataset (raw and processed)
+data/
+
+# AI working files (never versioned)
+CLAUDE.md
+AGENTS.md
+JOURNAL.md
+ETAT.md
+PLAN.md
+.claude/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/

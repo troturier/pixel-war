@@ -707,6 +707,73 @@ table {
   }
 }
 
+/* About */
+
+.about {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: 1rem;
+
+  p,
+  li {
+    max-inline-size: 75ch;
+  }
+
+  ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  li + li {
+    margin-block-start: 0.5rem;
+  }
+
+  .table-wrapper,
+  .code {
+    max-inline-size: 75ch;
+  }
+
+  td.wrap {
+    white-space: normal;
+  }
+}
+
+.source {
+  font-size: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.steps {
+  padding-inline-start: 1.5rem;
+
+  h3 {
+    margin-block: 0 0.25rem;
+  }
+
+  p {
+    margin-block: 0;
+  }
+
+  li + li {
+    margin-block-start: 1rem;
+  }
+}
+
+.code {
+  overflow-x: auto;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
 /* User dialog */
 
 .user-dialog {

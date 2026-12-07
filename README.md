@@ -8,6 +8,8 @@ A local explorer for the [r/place 2022 dataset](https://www.reddit.com/r/place/c
 - **Statistics**: key figures, activity over time, color usage, user distribution,
   a heatmap of the most contested areas, and leaderboards (users, pixels, colors)
   over any time range.
+- **About**: the rules of the event (checked against the data), how communities coordinated
+  to draw complex shapes, and a translated summary of Reddit's dataset announcement.
 
 The interface is in French.
 

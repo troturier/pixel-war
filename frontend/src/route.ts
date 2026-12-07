@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export type View = 'timelapse' | 'stats'
+export type View = 'timelapse' | 'stats' | 'about'
 
 export interface Route {
   view: View
@@ -10,7 +10,8 @@ export interface Route {
 // Routes live in the hash (#/stats, #/timelapse?t=…&x=…&y=…) so links can target a moment and a pixel.
 function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
-  return { view: path === 'stats' ? 'stats' : 'timelapse', params: new URLSearchParams(query) }
+  const view: View = path === 'stats' || path === 'about' ? path : 'timelapse'
+  return { view, params: new URLSearchParams(query) }
 }
 
 function subscribe(onChange: () => void): () => void {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { About } from './about/About'
 import { api, type Meta, type Stats } from './api'
 import { UserDialog } from './components/UserDialog'
 import { timeZoneLabel, type TimeZoneMode } from './format'
@@ -54,6 +55,9 @@ export default function App() {
           <a href={href('stats')} aria-current={route.view === 'stats' ? 'page' : undefined}>
             Statistiques
           </a>
+          <a href={href('about')} aria-current={route.view === 'about' ? 'page' : undefined}>
+            À propos
+          </a>
         </nav>
         <label className="tz">
           Fuseau
@@ -68,11 +72,11 @@ export default function App() {
       {!error && (!meta || !stats) && <p className="loading">Chargement des données…</p>}
       {meta && stats && (
         <main>
-          {route.view === 'timelapse' ? (
+          {route.view === 'timelapse' && (
             <Timelapse meta={meta} stats={stats} tz={tz} params={route.params} onUser={setUser} />
-          ) : (
-            <StatsView meta={meta} stats={stats} tz={tz} onUser={setUser} />
           )}
+          {route.view === 'stats' && <StatsView meta={meta} stats={stats} tz={tz} onUser={setUser} />}
+          {route.view === 'about' && <About meta={meta} stats={stats} tz={tz} />}
         </main>
       )}
       {meta && user !== null && <UserDialog meta={meta} user={user} tz={tz} onClose={() => setUser(null)} />}

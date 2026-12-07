@@ -94,3 +94,8 @@ numbered by order of first placement; the dataset only provides anonymized hashe
 The dataset is published by Reddit; see the
 [announcement post](https://www.reddit.com/r/place/comments/txvk2d/rplace_datasets_april_fools_2022/)
 for its description. It is not included in this repository.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The dataset is not covered by this
+license; it is distributed by Reddit.

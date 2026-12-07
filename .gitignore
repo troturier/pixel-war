@@ -1,6 +1,9 @@
 # Dataset (raw and processed)
 data/
 
+# Local analysis notebooks (not published)
+notebooks/
+
 # AI working files (never versioned)
 CLAUDE.md
 AGENTS.md

@@ -16,7 +16,9 @@ used by default).
 
 ## Requirements
 
-- Linux or macOS with `bash`, `curl` and `gzip`
+- Linux or macOS with `bash`, `curl` and `gzip`, or Windows 10/11 with
+  [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
+  (`curl.exe` ships with Windows)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs Python 3.13 if needed)
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+, with `npm`
 - About **20 GB of free disk space**: 12 GB for the compressed dataset, 5 GB for the preprocessed files
@@ -32,6 +34,15 @@ cd pixel-war
 ./scripts/start.sh
 ```
 
+On Windows, from PowerShell 7 (`pwsh`):
+
+```powershell
+git clone https://github.com/troturier/pixel-war.git
+cd pixel-war
+.\scripts\setup.ps1
+.\scripts\start.ps1
+```
+
 Then open <http://localhost:8765>.
 
 `setup.sh` checks the prerequisites, then:
@@ -42,7 +53,13 @@ Then open <http://localhost:8765>.
 3. preprocesses the dataset into `data/processed/` (about 2 minutes on 16 cores);
 4. installs and builds the frontend.
 
-It can be run again safely. `./scripts/setup.sh --force` redoes the preprocessing.
+It can be run again safely. `./scripts/setup.sh --force` (`.\scripts\setup.ps1 -Force` on
+Windows) redoes the preprocessing.
+
+The PowerShell scripts (`setup.ps1`, `download.ps1`, `start.ps1`) mirror the shell ones. If
+PowerShell refuses to run them because of the execution policy, run
+`pwsh -ExecutionPolicy Bypass -File .\scripts\setup.ps1` instead. Environment variables are set
+with `$env:PORT = 9000` before calling the script.
 
 Options, as environment variables:
 
